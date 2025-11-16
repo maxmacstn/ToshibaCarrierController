@@ -118,6 +118,7 @@ public:
   bool isQueueEmpty(){return pendingCommandQueue.empty();};
   String getACinfoResponse(){return this->acInfoResponse;};
   String getModelName(){return this->modelName;};
+  bool isEnergySupport(){return this->energySupport;};
     size_t sendPacket(std::vector<uint8_t> data);
 
 
@@ -131,6 +132,7 @@ private:
   unsigned int readErrorCounter;
   String acInfoResponse;
   String modelName;
+  bool energySupport =false;
   ACResponse lastResponse;
   std::queue<ToshibaCarrierCommand> pendingCommandQueue;
   ReceivedQueryCallback receivedQueryCallback;

@@ -55,6 +55,7 @@ bool ToshibaCarrierUART::setup()
   _serial->begin(BAUD_RATE, SERIAL_CONFIG);
   _serial->setTimeout(SERIAL_TIMEOUT);
 
+
   if (!connect())
   {
     return false;
@@ -76,7 +77,7 @@ bool ToshibaCarrierUART::connect()
     if(i == 0){
       for (int j = 0; j < 5; j++){
         sendPacket(handshakeData[i]);
-        res &= validateHandshake(i);  //try to send 1st handshake 5 times, each 2s apart.
+        res = validateHandshake(i);  //try to send 1st handshake 5 times, each 2s apart.
         if (res){
           break;
         }
@@ -202,12 +203,14 @@ bool ToshibaCarrierUART::validateHandshake(uint8_t handshakeIndex)
     acInfoResponse = getHEXformatted(buff, size);
     acInfoResponse.replace(":", "");
     modelName = "";
-
     for (uint8_t i = 181; i < 201; i++){
       if (buff[i] == 0x20 || buff[i] == 0x00 )
         break;
       modelName+= char(buff[i]);
     }
+
+    //Check energy reporting support.
+    energySupport = (buff[173] == 0x01) && (buff[174] == 0x01); 
   }
 
   return true;

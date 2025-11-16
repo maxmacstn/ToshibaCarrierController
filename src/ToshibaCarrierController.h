@@ -98,7 +98,7 @@ public:
   bool isConnected() { return toshibaCarrierUART->isConnected(); };
   bool isOffTimerEnabled(){return this->currentStatus.offTimerEnabled;};
   bool isSelfCleanRunning(){return this->currentStatus.selfCleanRunning;};
-  bool isEnergySupport(){return energySupport;};
+  bool isEnergySupport(){return toshibaCarrierUART->isEnergySupport();};
   bool isACLEDControlSupport(){return acLEDControlSupport;};
   uint32_t getEnergy(){ return this->currentStatus.energyUsage;};
   bool readState();
@@ -150,7 +150,6 @@ private:
   unsigned int estimatedWattage = 0;      //for calculating power
   unsigned long lastSyncLocalTime = 0;         //last send time to a/c
 
-  bool energySupport = false;
   bool acLEDControlSupport = true;
   bool firstSyncDone = false;
   

@@ -36,11 +36,12 @@ ToshibaCarrierController::ToshibaCarrierController()
                                                    { this->onEnergyUpdate(command, data, size); });
 }
 
+  //A/C Connection should be start ASAP, otherwise A/C might not be able to connect or unexpectedly on after getting powered.
 bool ToshibaCarrierController::connect(HardwareSerial *serial)
 {
   this->_serial = serial;
   toshibaCarrierUART->setSerial(serial);
-  bool res = toshibaCarrierUART->setup();   // Warning: after initial connection, HVAC may send unknown message. Using blocking read may cause problem.
+  bool res = toshibaCarrierUART->setup();   // Warning: after initial connection, HVAC may send unknown message. Using blocking read afterwards may cause problem.
   if (res)
   {
     getInitialData();
@@ -49,11 +50,6 @@ bool ToshibaCarrierController::connect(HardwareSerial *serial)
   _logger->println("AC connecting done: " + String((res)? "SUCCESS":"FAILED"));
   return res;
 
-  // Debug
-  // while(1){  
-  //   firstSyncDone = true;
-  //   update();
-  // }
 }
 
 bool ToshibaCarrierController::getInitialData()
@@ -88,7 +84,10 @@ void ToshibaCarrierController::onFirstQuerySuccess()
   this->currentStatus.modelName = toshibaCarrierUART->getModelName();
   firstSyncDone = true;
   lastNormalSync = millis();
-  setupEnergyMeter();
+
+  if (toshibaCarrierUART->isEnergySupport()){
+    setupEnergyMeter();
+  }
 
   readState();
 }
@@ -102,20 +101,21 @@ bool ToshibaCarrierController::setupEnergyMeter(){
   }else if (!isConnected()){
     _logger->println("AC is not connected");
     return false;
+  }else if (!isEnergySupport()){
+    _logger->println("AC not support this function.");
+    return false;
   }
   
 
   bool res = true;  
   res &= toshibaCarrierUART->setDateTime(now());
-  delay(5000);
+  delay(2000);
   
-  if (res){
-    lastSyncLocalTime = millis();
-    res &= toshibaCarrierUART->sendQuery(TC_Command::ENERGY_DAILY, true);
-    lastEnergySync = millis();
-  }
-
-  energySupport = res;
+  // if (res){
+  //   lastSyncLocalTime = millis();
+  //   res &= toshibaCarrierUART->sendQuery(TC_Command::ENERGY_DAILY, true);
+  //   lastEnergySync = millis();
+  // }
   return res;
 }
 
@@ -204,7 +204,7 @@ bool ToshibaCarrierController::update(bool updateAll)
       readState();
     }
 
-    if (energySupport && millis() - lastEnergySync > ENERGY_SYNC_INTERVAL){
+    if (toshibaCarrierUART->isEnergySupport() && millis() - lastEnergySync > ENERGY_SYNC_INTERVAL){
       
       if (millis()- lastSyncLocalTime > LOCAL_TIME_SYNC_INTERVAL_HR * 3600000UL){
           toshibaCarrierUART->setDateTime(now());
