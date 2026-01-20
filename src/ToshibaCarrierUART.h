@@ -23,6 +23,7 @@
 #include "NullStream.h"
 #include <vector>
 #include <queue>
+#include <functional>
 #include <TimeLib.h>
 #include "ToshibaCarrierCommands.h"
 

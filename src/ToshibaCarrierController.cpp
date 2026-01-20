@@ -214,6 +214,11 @@ bool ToshibaCarrierController::update(bool updateAll)
       syncEnergy();
       lastEnergySync = millis();
     }
+
+      //Force clear self-cleaning status after 31 mins
+    if (isSelfCleanRunning() && millis() - selfCleanStartTime  > 31 * 60 * 1000){
+      currentStatus.selfCleanRunning = false;
+    }
     
 
 
@@ -240,6 +245,7 @@ void ToshibaCarrierController::setPowerSetting(bool setting)
   if (setting)
   {
     setPowerSetting(TC_PWR_STATE::ON);
+    currentStatus.selfCleanRunning = false; //Force reset self-clean state
   }
   else
   {
@@ -442,13 +448,16 @@ void ToshibaCarrierController::onQueryResponse(uint8_t command, uint8_t value)
       break;
     }
     if (static_cast<TC_PWR_STATE>(value) == TC_PWR_STATE::ON && isSelfCleanRunning())
+    // if (static_cast<TC_PWR_STATE>(value) == TC_PWR_STATE::ON && isSelfCleanRunning() && selfCleanStartTime - millis() < 5000)
     {
       _logger->print("Ignore received ON state since currently do self cleaning");
       break;
     }
-    // if (static_cast<TC_PWR_STATE>(value) == TC_PWR_STATE::OFF){
-    //   currentStatus.selfCleanRunning = false;
-    // }
+
+    //Force clear self-cleaning state
+    if (static_cast<TC_PWR_STATE>(value) == TC_PWR_STATE::OFF && isSelfCleanRunning()){
+      currentStatus.selfCleanRunning = false; 
+    }
 
     _logger->print("Power State: ");
     _logger->println(TCPwrStateToStr(static_cast<TC_PWR_STATE>(value)));
@@ -529,6 +538,7 @@ void ToshibaCarrierController::onQueryResponse(uint8_t command, uint8_t value)
       currentSettings.power = TC_PWR_STATE::OFF;
       currentStatus.selfCleanRunning = true;
       settingChanged = true;
+      selfCleanStartTime = millis();
     }
     else if (static_cast<TC_SELF_CLEAN_STATE>(value) == TC_SELF_CLEAN_STATE::OFF)
     {

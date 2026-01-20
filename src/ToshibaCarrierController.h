@@ -149,6 +149,7 @@ private:
   unsigned long lastSendOffTime = 0;      //for self clean check
   unsigned int estimatedWattage = 0;      //for calculating power
   unsigned long lastSyncLocalTime = 0;         //last send time to a/c
+  unsigned long selfCleanStartTime = 0;
 
   bool acLEDControlSupport = true;
   bool firstSyncDone = false;

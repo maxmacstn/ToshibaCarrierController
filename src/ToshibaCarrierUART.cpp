@@ -52,8 +52,19 @@ bool ToshibaCarrierUART::setup()
   if (_serial == nullptr)
     return false;
   
-  _serial->begin(BAUD_RATE, SERIAL_CONFIG);
-  _serial->setTimeout(SERIAL_TIMEOUT);
+
+
+  #if defined(__WIFIKITSAMD__)
+    _serial->end();
+    delay(100);
+    _serial->begin(BAUD_RATE, SERIAL_CONFIG);
+    _serial->setTimeout(SERIAL_TIMEOUT);
+    pinPeripheral(10, PIO_SERCOM);
+    pinPeripheral(11, PIO_SERCOM);
+  # else
+    _serial->begin(BAUD_RATE, SERIAL_CONFIG);
+    _serial->setTimeout(SERIAL_TIMEOUT);
+  # endif
 
 
   if (!connect())
